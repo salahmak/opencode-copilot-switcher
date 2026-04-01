@@ -1,5 +1,9 @@
 # GitHub Copilot Account Switcher
 
+GitHub Copilot Pro is tied to the individual account that purchased the subscription. If you have both a personal Copilot Pro subscription and a work/corporate Copilot Pro subscription (through an organization), you cannot use both simultaneously — you must switch accounts in OpenCode each time you want to use one or the other.
+
+This script solves that problem by letting you save multiple GitHub Copilot authentication profiles as numbered slots and switch between them with a single command. Whether you need to toggle between your personal account and your work account, or manage any number of Copilot subscriptions, this tool makes it effortless.
+
 A shell script for managing and switching between multiple GitHub Copilot accounts in [OpenCode](https://opencode.ai). Accounts are stored in numbered slots and can be switched directly or cycled through in sequence.
 
 ## How it works
@@ -176,7 +180,7 @@ No arguments.
 
 **Example output:**
 ```
-Auth file : /home/user/.config/opencode/auth.json
+Auth file : /home/user/.local/share/opencode/auth.json
 Slots dir : /home/user/.config/copilot-account-switcher
 Backups   : /home/user/.config/copilot-account-switcher/backups
 Current   : slot 2
@@ -204,16 +208,25 @@ All paths can be overridden with environment variables.
 
 | Variable | Default | Description |
 |---|---|---|
-| `AUTH_FILE` | `<script-dir>/auth.json` | Path to the OpenCode auth file to read/write. |
+| `AUTH_FILE` | `~/.local/share/opencode/auth.json` | Path to the OpenCode auth file to read/write. |
 | `SLOTS_DIR` | Platform config dir (see above) | Root directory for slot files, state, and backups. |
 | `STATE_FILE` | `$SLOTS_DIR/current-slot` | File that records the currently active slot number. |
 | `BACKUP_DIR` | `$SLOTS_DIR/backups` | Directory where pre-switch backups of `auth.json` are written. |
 | `XDG_CONFIG_HOME` | `~/.config` | Linux/WSL only. Honoured per XDG spec when `SLOTS_DIR` is not set. |
 
+The auth file path can also be set per-invocation with the `--auth-file` flag (takes precedence over `AUTH_FILE`):
+
+```bash
+./copilot-account-switcher.sh --auth-file /path/to/auth.json <command>
+```
+
 **Examples:**
 ```bash
-# Point to a custom auth file location
-AUTH_FILE=~/.config/opencode/auth.json ./copilot-account-switcher.sh status
+# Use a non-default auth.json location (flag)
+./copilot-account-switcher.sh --auth-file ~/my-opencode/auth.json status
+
+# Use a non-default auth.json location (env var)
+AUTH_FILE=~/my-opencode/auth.json ./copilot-account-switcher.sh status
 
 # Use a custom slots directory
 SLOTS_DIR=~/my-copilot-slots ./copilot-account-switcher.sh list
@@ -236,3 +249,13 @@ XDG_CONFIG_HOME=~/.local/config ./copilot-account-switcher.sh status
 - Slot files and `auth.json` are stored with `chmod 600` (owner-readable only).
 - Backups are also `chmod 600`.
 - The script never prints credential values; only slot numbers and file paths appear in output.
+
+---
+
+## Acknowledgements
+
+This script is built for [OpenCode](https://opencode.ai) — an open-source AI coding assistant
+
+## License
+
+- [GPLv3 License](https://www.gnu.org/licenses/gpl-3.0.html)

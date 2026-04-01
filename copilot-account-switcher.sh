@@ -12,7 +12,7 @@ set -euo pipefail
 # All paths can be overridden via environment variables (see usage).
 # ---------------------------------------------------------------------------
 _default_config_dir() {
-  local app="copilot-account-switcher"
+  local app="opencode-copilot-switcher"
   case "${OSTYPE:-}" in
     darwin*)
       printf '%s' "$HOME/Library/Application Support/$app"
@@ -26,8 +26,7 @@ _default_config_dir() {
   esac
 }
 
-BASE_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-AUTH_FILE="${AUTH_FILE:-$BASE_DIR/auth.json}"
+AUTH_FILE="${AUTH_FILE:-$HOME/.local/share/opencode/auth.json}"
 SLOTS_DIR="${SLOTS_DIR:-$(_default_config_dir)}"
 STATE_FILE="${STATE_FILE:-$SLOTS_DIR/current-slot}"
 BACKUP_DIR="${BACKUP_DIR:-$SLOTS_DIR/backups}"
@@ -207,11 +206,17 @@ usage() {
 GitHub Copilot account switcher (N slots)
 
 Usage:
-  ./copilot-account-switcher.sh save <slot>   Save current auth.json github-copilot section to a slot (1..N)
-  ./copilot-account-switcher.sh switch <slot> Switch auth.json github-copilot section to selected slot
-  ./copilot-account-switcher.sh cycle         Switch to next initialized slot (wraps around)
-  ./copilot-account-switcher.sh list          List initialized slots
-  ./copilot-account-switcher.sh status       Show slot setup and current slot
+  ./copilot-account-switcher.sh [--auth-file <path>] <command> [args]
+
+Options:
+  --auth-file <path>  Path to auth.json (overrides AUTH_FILE env var)
+
+Commands:
+  save <slot>   Save current auth.json github-copilot section to a slot (1..N)
+  switch <slot> Switch auth.json github-copilot section to selected slot
+  cycle         Switch to next initialized slot (wraps around)
+  list          List initialized slots
+  status        Show slot setup and current slot
 
 Suggested setup:
   1) Login with account A in OpenCode
@@ -224,10 +229,17 @@ Suggested setup:
 Notes:
   - Script only changes "github-copilot" key in auth.json.
   - A timestamped backup of auth.json is created on every switch.
+  - Default auth.json location: ~/.local/share/opencode/auth.json
 EOF
 }
 
 main() {
+  if [[ "${1:-}" == "--auth-file" ]]; then
+    [[ -n "${2:-}" ]] || { echo "--auth-file requires a path argument" >&2; usage; exit 1; }
+    AUTH_FILE="$2"
+    shift 2
+  fi
+
   local cmd="${1:-}"
   case "$cmd" in
     save)
